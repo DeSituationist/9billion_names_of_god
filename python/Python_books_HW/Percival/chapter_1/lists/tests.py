@@ -1,6 +1,4 @@
 from django.test import TestCase
-from django.http import HttpRequest
-from lists.views import home_page
 
 # Create your tests here.
 class HomePageTest(TestCase):
@@ -17,8 +15,15 @@ class HomePageTest(TestCase):
         response = self.client.get('/')
         self.assertContains(response, "<title>To-Do lists</title>")
     '''
-    def test_home_page_returns_correct_html(self):
+    def test_uses_home_template(self):
         response = self.client.get('/')
-        self.assertContains(response, "<title>To-Do lists</title>")
-        self.assertContains(response, "<html>")
-        self.assertContains(response, "</html>")
+        self.assertTemplateUsed(response, 'lists/home.html')
+
+    def test_renders_input_form(self):
+        response = self.client.get('/')
+        self.assertContains(response, '<form method="POST">')
+        self.assertContains(response, '<input name="item_text">')
+
+    def test_can_save_a_POST_request(self):
+        response = self.client.post('/', data={'item_text': 'A new list item'})
+        self.assertContains(response, 'A new list item')
