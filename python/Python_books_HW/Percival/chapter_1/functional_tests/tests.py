@@ -57,7 +57,46 @@ class NewVisitorTest(LiveServerTestCase):
         inputbox.send_keys(Keys.ENTER)
 
         # The page updates again, and show both item on user's list
-        self.wait_for_row_in_list_table('1: Clean the room')
         self.wait_for_row_in_list_table('2: Cook dinner')
+        self.wait_for_row_in_list_table('1: Clean the room')
 
         # Satisfied user goes to sleep
+    
+    def test_multiple_users_can_start_lists_at_different_urls(self):
+        # User starts a new to-do list
+        self.browser.get(self.live_server_url)
+        inputbox = self.browser.find_element(By.ID, 'id_new_item')
+        inputbox.send_keys('Clean the room')
+        inputbox.send_keys(Keys.ENTER)
+        self.wait_for_row_in_list_table('1: Clean the room')
+
+        # He sees that his list has a unique url
+        user_list_url = self.browser.current_url
+        self.assertRegex(user_list_url, '/lists/.+')
+
+        # Now a new user comes along to the site
+        ## We delete all cookies to simulate new user session
+        self.browser.delete_all_cookies()
+
+        # He vists the home page. There is no sign of other users lists
+        self.browser.get(self.live_server_url)
+        page_text = self.browser.find_element(By.TAG_NAME, 'body').text
+        self.assertNotIn('Clean the room', page_text)
+
+        # He starts a new list by entering a new item
+        inputbox = self.browser.find_element(By.ID, 'id_new_item')
+        inputbox.send_keys('Buy milk')
+        inputbox.send_keys(Keys.ENTER)
+        self.wait_for_row_in_list_table('1: Buy milk')
+
+        # He gets his own unique url
+        user2_list_url = self.browser.current_url
+        self.assertRegex(user2_list_url, '/lists/.+')
+        self.assertNotEqual(user2_list_url, user_list_url)
+
+        # Again there is no trace of other users lists
+        page_text = self.browser.find_element(By.TAG_NAME, 'body').text
+        self.assertNotIn('Clean the room', page_text)
+        self.assertIn('Buy milk', page_text)
+
+        # Satisfied, they both go to sleep
