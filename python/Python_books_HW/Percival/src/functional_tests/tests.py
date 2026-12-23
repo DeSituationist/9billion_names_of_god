@@ -16,6 +16,7 @@ class NewVisitorTest(StaticLiveServerTestCase):
             self.live_server_url = 'http://' + test_server
 
     def tearDown(self):
+        self.browser.close()
         self.browser.quit()
 
     def wait_for_row_in_list_table(self, row_text):
