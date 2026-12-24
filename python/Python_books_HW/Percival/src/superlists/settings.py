@@ -23,17 +23,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = "django-insecure-!13r_bouiqa1yoi!*xygg15iiz)5=ae-ns*o-)!dh8zk2ajadd"
 
 # SECURITY WARNING: don't run with debug turned on in production!
-if 'DJANGO_DEBUG_FALSE' in os.environ:
-    DEBUG = False
-    SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
-    ALLOWED_HOSTS = [os.environ['DJANGO_ALLOWED_HOST']]
-    db_path = os.environ['DJANGO_DB_PATH']
-else:
-    DEBUG = True
-    SECRET_KEY = 'insecure-key-for-dev'
-    ALLOWED_HOSTS = []
-    db_path = BASE_DIR / 'db.sqlite3'
 
+DEBUG = True
+ALLOWED_HOSTS = []
+db_path = BASE_DIR / 'db.sqlite3'
 
 # Application definition
 
